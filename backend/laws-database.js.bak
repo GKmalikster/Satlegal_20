@@ -1,0 +1,947 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// SatLegal – Laws Database v2.1
+// Each law has THREE keyword tiers:
+//   exact   → literal phrase in user's description  (confidence +50)
+//   strong  → single meaningful word / clear signal (confidence +25)
+//   weak    → contextual word, needs others         (confidence +10)
+// Confidence is ADDITIVE – multiple weak hits can equal a strong hit.
+// ═══════════════════════════════════════════════════════════════════════════
+
+const LAWS_DATABASE = [
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PROPERTY & LAND
+  // ─────────────────────────────────────────────────────────────────────────
+
+  {
+    caseType: 'Property – Hindu Succession / Inheritance Dispute',
+    lawCategory: 'Family & Succession',
+    actName: 'Hindu Succession Act, 1956 (Amended 2005)',
+    keywords: {
+      exact: [
+        'father died without a will', 'mother died without will', 'no will was left',
+        'died intestate', 'ancestral property dispute', 'daughter right in property',
+        'son refusing to give share', 'brothers not giving share', 'sisters not giving share',
+        'father passed away no will', 'inheritance dispute', 'coparcenary rights',
+        'equal share in property', 'hindu succession', 'property after father death',
+        'property after mother death', 'property after husband death'
+      ],
+      strong: [
+        'father died', 'mother died', 'husband died', 'parent died', 'passed away',
+        'no will', 'without will', 'died without', 'ancestral property', 'ancestral land',
+        'grandfather property', 'grandmother property', 'family property', 'joint family',
+        'inherited property', 'huf', 'hindu undivided family', 'coparcener',
+        'daughter share', 'daughter rights', 'legal heir', 'legal heirs',
+        'property distribution', 'property division after death', 'share in property',
+        'succession', 'inherit', 'inheritance', 'intestate', 'class i heir',
+        'brothers denying', 'relatives claiming'
+      ],
+      weak: [
+        'died', 'death', 'property', 'land', 'house', 'plot', 'share',
+        'family', 'father', 'mother', 'brother', 'sister', 'uncle', 'relative',
+        'dispute', 'claiming', 'right', 'entitled', 'unfair', 'not giving'
+      ]
+    },
+    sections: ['Sec 6 (Daughter as Coparcener)', 'Sec 8 (General Rules of Succession)', 'Sec 14 (Property of Hindu Female)', 'Sec 15 (Female Intestate Succession)', 'Sec 30 (Testamentary Succession)'],
+    documents: [
+      { name: 'Death Certificate of Deceased', critical: true },
+      { name: 'Property Documents / Sale Deed / Title Deed', critical: true },
+      { name: 'Family Tree / Succession Certificate', critical: true },
+      { name: 'Proof of Relationship (Birth/Marriage Certificates)', critical: true },
+      { name: 'Will (if any)', critical: false },
+      { name: 'Mutation Records', critical: false },
+      { name: 'Property Tax Receipts', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'Was the deceased Hindu (includes Buddhist, Jain, Sikh)?', tip: 'Hindu Succession Act applies to Hindus. Other religions have separate succession laws.' },
+      { q: 'Did the deceased die without leaving a Will (intestate)?', tip: 'If no Will, intestate succession rules under HSA 1956 apply. Will overrides default succession.' },
+      { q: 'Is the property ancestral or self-acquired by the deceased?', tip: 'Post-2005: daughters have equal rights in ancestral (coparcenary) property as sons.' },
+      { q: 'Who are the Class I legal heirs? (Sons, daughters, widow, mother)', tip: 'Class I heirs inherit equally. Class II heirs get share only if no Class I heirs.' },
+      { q: 'Did the death occur before or after 9th September 2005?', tip: 'The 2005 Amendment gave daughters equal coparcenary rights retrospectively.' },
+      { q: 'Are you a daughter claiming equal share that brothers are denying?', tip: 'Under Sec 6 (post-2005), daughters are coparceners with the same rights as sons.' }
+    ],
+    limitation: '12 years from the date right to property accrues',
+    urgency: 'medium',
+    multiLawCompatible: ['Civil – Partition Suit', 'Family – Will / Probate', 'Property – Boundary Dispute / Encroachment']
+  },
+
+  {
+    caseType: 'Property – Boundary Dispute / Encroachment',
+    lawCategory: 'Property',
+    actName: 'Transfer of Property Act, 1882 + CPC Order 39',
+    keywords: {
+      exact: [
+        'neighbour encroached', 'neighbour built wall on my land', 'illegal construction on my land',
+        'boundary dispute with neighbour', 'encroachment on my property', 'land grabbing',
+        'neighbour crossed boundary', 'boundary wall dispute'
+      ],
+      strong: [
+        'encroachment', 'encroached', 'boundary', 'boundary wall', 'neighbour dispute',
+        'trespassing', 'illegal construction', 'unauthorized construction', 'wall on my property',
+        'land grabbing', 'occupied my land', 'my land taken', 'disputed land',
+        'survey report', 'mutation', 'neighbour', 'boundary stone'
+      ],
+      weak: [
+        'wall', 'construction', 'fence', 'property line', 'plot', 'land', 'neighbour',
+        'dispute', 'my land', 'my property', 'adjacent', 'next door', 'boundary'
+      ]
+    },
+    sections: ['Sec 6 TPA', 'Order 39 Rule 1 & 2 CPC (Temporary Injunction)', 'Specific Relief Act Sec 38', 'Easements Act'],
+    documents: [
+      { name: 'Property Deed / Sale Deed', critical: true },
+      { name: 'Survey Report / Mutation Record', critical: true },
+      { name: 'Photographs of Encroachment', critical: true },
+      { name: 'Property Tax Receipts', critical: false },
+      { name: 'Municipal Map / Approved Layout', critical: false },
+      { name: 'Legal Notice sent to neighbour (if any)', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'Is the construction ongoing or already completed?', tip: 'Ongoing construction: emergency injunction possible under Order 39 CPC within days.' },
+      { q: 'Do you have a recent survey report confirming boundaries?', tip: 'A survey report from a government-licensed surveyor is the strongest evidence.' },
+      { q: 'What documents prove the exact boundary line?', tip: 'Sale deed, mutation records, approved layout map from municipality.' },
+      { q: 'Have you sent a legal notice to the neighbour?', tip: 'A legal notice is usually the first step before approaching the court.' },
+      { q: 'When did you first notice the encroachment?', tip: 'Limitation period is 12 years. Urgent action required if ongoing.' }
+    ],
+    limitation: '12 years from date of encroachment (Article 65, Limitation Act)',
+    urgency: 'high',
+    multiLawCompatible: ['Property – Hindu Succession / Inheritance Dispute', 'Civil – Specific Performance / Declaration']
+  },
+
+  {
+    caseType: 'Property – Rent Dispute / Tenant Eviction',
+    lawCategory: 'Property',
+    actName: 'Rent Control Acts (State-specific) + Transfer of Property Act',
+    keywords: {
+      exact: [
+        'tenant not paying rent', 'tenant refusing to vacate', 'evict tenant',
+        'landlord not returning deposit', 'landlord harassing tenant', 'illegal eviction',
+        'rent agreement dispute', 'security deposit not returned', 'rent control dispute'
+      ],
+      strong: [
+        'tenant', 'landlord', 'eviction', 'rent arrears', 'rental agreement',
+        'lease agreement', 'lease violation', 'vacate', 'deposit', 'security deposit',
+        'rent not paid', 'illegal subletting', 'evict', 'notice to vacate', 'tenancy'
+      ],
+      weak: [
+        'flat', 'house', 'apartment', 'renting', 'rent', 'monthly', 'paying',
+        'not paying', 'not vacating', 'contract', 'notice', 'lease'
+      ]
+    },
+    sections: ['State Rent Control Act', 'Sec 106 TPA (Notice of termination)', 'Order 21 Rule 35 CPC (Execution)'],
+    documents: [
+      { name: 'Rental Agreement / Lease Deed', critical: true },
+      { name: 'Rent Receipts / Bank Statements (showing default)', critical: true },
+      { name: 'Notice to Vacate', critical: true },
+      { name: 'Property Ownership Proof', critical: true },
+      { name: 'Correspondence with Tenant / Landlord', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'How many months of rent are pending?', tip: 'Arrears strengthen the eviction case considerably.' },
+      { q: 'Is there a written registered rental agreement?', tip: 'A registered agreement is the strongest evidence in court.' },
+      { q: 'What is the stated ground for eviction?', tip: 'Common grounds: non-payment, subletting, landlord\'s own need, property damage.' },
+      { q: 'Have you sent a legal notice to vacate?', tip: 'Mandatory notice period (15–30 days) must be given before filing eviction suit.' },
+      { q: 'Is the property under a State Rent Control Act?', tip: 'Rent-controlled properties have extra restrictions on eviction grounds.' }
+    ],
+    limitation: '3 years from cause of action',
+    urgency: 'medium',
+    multiLawCompatible: ['Civil – Money Recovery / Debt Recovery', 'Property – RERA Disputes / Builder Fraud']
+  },
+
+  {
+    caseType: 'Property – RERA Disputes / Builder Fraud',
+    lawCategory: 'Property',
+    actName: 'Real Estate (Regulation and Development) Act, 2016',
+    keywords: {
+      exact: [
+        'builder not giving possession', 'flat not delivered on time', 'builder fraud',
+        'rera complaint', 'builder delaying construction', 'builder took money and disappeared',
+        'promised possession date not met', 'builder changed specifications', 'construction stopped'
+      ],
+      strong: [
+        'builder', 'developer', 'rera', 'possession delay', 'flat not delivered',
+        'apartment not ready', 'construction delay', 'builder cheating', 'booking cancelled',
+        'refund from builder', 'under-construction', 'real estate fraud',
+        'allotment letter', 'builder-buyer agreement', 'possession certificate'
+      ],
+      weak: [
+        'apartment', 'flat', 'property', 'booking', 'advance', 'construction',
+        'project', 'real estate', 'delayed', 'cheated', 'payment made'
+      ]
+    },
+    sections: ['RERA Sec 18 (Penalty for delay)', 'Sec 31 (Complaints to Authority)', 'Sec 71 (Penalty for fraud)', 'Consumer Protection Act Sec 35'],
+    documents: [
+      { name: 'Booking Receipt / Allotment Letter', critical: true },
+      { name: 'Builder-Buyer Agreement', critical: true },
+      { name: 'Payment Receipts / Bank Statements', critical: true },
+      { name: 'RERA Registration Certificate of Project', critical: true },
+      { name: 'Correspondence with Builder', critical: false },
+      { name: 'Site Photographs / Videos', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'Is the project registered under RERA? (Check at your state RERA website)', tip: 'RERA jurisdiction requires project registration. Unregistered projects: Consumer Court instead.' },
+      { q: 'What is the agreed possession date vs actual delay?', tip: 'Delay >2 months: entitled to refund with 10.75% interest, or compensation.' },
+      { q: 'Total amount paid so far?', tip: 'You can claim full refund + interest for delayed possession.' },
+      { q: 'Has the builder stopped communication?', tip: 'Document all communication attempts.' },
+      { q: 'Are there other buyers in the same project facing similar issues?', tip: 'Collective/class complaint at RERA is more effective.' }
+    ],
+    limitation: '3 years from cause of action',
+    urgency: 'medium',
+    multiLawCompatible: ['Consumer – Product Defect / Service Deficiency', 'Civil – Money Recovery / Debt Recovery', 'Criminal – Fraud / Cheating (IPC Sec 420)']
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // FAMILY LAWS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  {
+    caseType: 'Family – Mutual Consent Divorce',
+    lawCategory: 'Family',
+    actName: 'Hindu Marriage Act Sec 13B / Special Marriage Act Sec 28',
+    keywords: {
+      exact: [
+        'mutual consent divorce', 'both agree to divorce', 'divorce by mutual consent',
+        'amicable divorce', 'no dispute divorce', 'mutual separation', 'we both want divorce'
+      ],
+      strong: [
+        'mutual divorce', 'both agree', 'agree to separate', 'mutually decided',
+        'no dispute in divorce', 'friendly divorce', 'settle outside court',
+        'divorce settlement', 'joint petition'
+      ],
+      weak: [
+        'divorce', 'separation', 'separate', 'marriage ended', 'not together',
+        'agree', 'mutual', 'settlement', 'both want'
+      ]
+    },
+    sections: ['Sec 13B HMA', 'Sec 28 Special Marriage Act', 'Sec 125 CrPC (Maintenance)', 'Guardian and Wards Act (Custody)'],
+    documents: [
+      { name: 'Marriage Certificate', critical: true },
+      { name: 'Joint Petition (to be drafted)', critical: true },
+      { name: 'Settlement Agreement (property / maintenance / custody)', critical: true },
+      { name: 'Proof of 1 year separation', critical: false },
+      { name: 'Passport size photographs', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'Do both spouses agree to the divorce without dispute?', tip: 'Both must consent freely. Mutual consent cannot be given under pressure.' },
+      { q: 'Have you been living separately for at least 1 year?', tip: 'Mandatory 1-year separation is required under Sec 13B HMA.' },
+      { q: 'Do you have children? Is custody/maintenance agreed upon?', tip: 'All child-related matters must be settled before filing joint petition.' },
+      { q: 'Have you agreed on property division and maintenance?', tip: 'A signed settlement agreement covering all assets and maintenance is needed.' },
+      { q: 'Are both parties willing to appear in court twice?', tip: 'Two hearings required: first motion and second motion (after 6-month cooling period).' }
+    ],
+    limitation: 'No limitation period',
+    urgency: 'low',
+    multiLawCompatible: ['Family – Maintenance / Alimony', 'Family – Child Custody']
+  },
+
+  {
+    caseType: 'Family – Contested Divorce',
+    lawCategory: 'Family',
+    actName: 'Hindu Marriage Act Sec 13 / Special Marriage Act Sec 27',
+    keywords: {
+      exact: [
+        'husband is cruel to me', 'wife is cruel', 'husband left home', 'wife left home',
+        'spouse deserted me', 'husband having affair', 'wife having affair', 'extra marital affair',
+        'husband mentally torturing me', 'physical abuse by spouse', 'want to divorce on grounds'
+      ],
+      strong: [
+        'cruelty', 'adultery', 'desertion', 'mental torture', 'physical abuse',
+        'domestic abuse', 'abandoned', 'left without reason', 'affair', 'cheating spouse',
+        'conversion of religion', 'mental disorder spouse', 'forced out of home',
+        '498a', 'divorce grounds', 'file for divorce'
+      ],
+      weak: [
+        'divorce', 'separation', 'husband', 'wife', 'spouse', 'marriage',
+        'abusive', 'violence', 'beating', 'torture', 'unhappy marriage'
+      ]
+    },
+    sections: ['Sec 13 HMA (Grounds for Divorce)', 'Sec 24 HMA (Interim maintenance)', 'Sec 125 CrPC', 'Sec 498A IPC (Cruelty)'],
+    documents: [
+      { name: 'Marriage Certificate', critical: true },
+      { name: 'Evidence of Cruelty / Adultery / Desertion', critical: true },
+      { name: 'Medical Reports (if physical/mental cruelty)', critical: false },
+      { name: 'Police Complaints / FIRs (if filed)', critical: false },
+      { name: 'Witness Statements', critical: false },
+      { name: 'Income Proof (for maintenance during proceedings)', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'What is the primary ground for divorce?', tip: 'Grounds under Sec 13: Adultery, Cruelty, Desertion (2+ yrs), Conversion, Mental disorder, Leprosy, Renunciation.' },
+      { q: 'Do you have evidence to prove the ground?', tip: 'Burden of proof is on the petitioner. Documents, witness statements, medical reports.' },
+      { q: 'How long have you been married?', tip: 'Cannot file within 1 year of marriage except in cases of exceptional hardship.' },
+      { q: 'Have you filed a police complaint (FIR) for domestic violence?', tip: 'FIR strengthens the cruelty case in divorce proceedings.' },
+      { q: 'Are there children? What is their current living arrangement?', tip: 'Interim custody orders can be sought during divorce proceedings.' }
+    ],
+    limitation: 'No limitation (cannot file within 1 year of marriage without special leave)',
+    urgency: 'medium',
+    multiLawCompatible: ['Criminal – Domestic Violence / 498A IPC', 'Family – Maintenance / Alimony', 'Family – Child Custody']
+  },
+
+  {
+    caseType: 'Family – Maintenance / Alimony',
+    lawCategory: 'Family',
+    actName: 'Sec 125 CrPC + Hindu Marriage Act / Muslim Personal Law',
+    keywords: {
+      exact: [
+        'husband not giving maintenance', 'wife not getting maintenance', 'alimony not paid',
+        'child support not paid', 'husband refusing to pay', 'need maintenance from husband',
+        'separated husband not supporting', 'no financial support from spouse'
+      ],
+      strong: [
+        'maintenance', 'alimony', 'monthly allowance', 'financial support', 'child support',
+        'spousal support', 'not supporting', 'not paying', 'husband income',
+        'wife income', 'sec 125', 'interim maintenance', 'permanent alimony'
+      ],
+      weak: [
+        'money', 'support', 'allowance', 'expenses', 'financial', 'husband',
+        'wife', 'children', 'separated', 'divorced', 'income'
+      ]
+    },
+    sections: ['Sec 125 CrPC (Maintenance of wife, children, parents)', 'Sec 24 HMA (Interim maintenance)', 'Sec 25 HMA (Permanent alimony)', 'DV Act Sec 20 (Monetary relief)'],
+    documents: [
+      { name: 'Marriage Certificate', critical: true },
+      { name: 'Proof of Husband/Wife Income', critical: true },
+      { name: 'Your Monthly Expense Details', critical: true },
+      { name: 'Children\'s School Fee Receipts', critical: false },
+      { name: 'Medical Bills', critical: false },
+      { name: 'Proof of Separation', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'What is your spouse\'s approximate monthly income?', tip: 'Maintenance is typically 25–30% of spouse\'s net income.' },
+      { q: 'Do you have independent income or employment?', tip: 'Your income is considered when deciding maintenance amount.' },
+      { q: 'Are you claiming maintenance for yourself, children, or both?', tip: 'Sec 125 CrPC covers wife, minor children (including adult disabled children), and parents.' },
+      { q: 'Have you been abandoned, divorced, or separated?', tip: 'Reason for separation affects maintenance eligibility and quantum.' },
+      { q: 'Is this an emergency? Do you need urgent interim maintenance?', tip: 'Court can order interim maintenance within weeks under Sec 125 CrPC.' }
+    ],
+    limitation: 'No limitation period for maintenance',
+    urgency: 'medium',
+    multiLawCompatible: ['Family – Contested Divorce', 'Family – Child Custody', 'Criminal – Domestic Violence / 498A IPC']
+  },
+
+  {
+    caseType: 'Family – Child Custody',
+    lawCategory: 'Family',
+    actName: 'Guardian and Wards Act, 1890 + Hindu Minority and Guardianship Act',
+    keywords: {
+      exact: [
+        'custody of my child', 'child custody dispute', 'husband took my child',
+        'wife took my child', 'visitation rights denied', 'not allowed to see my child',
+        'ex-spouse denying access to child', 'child custody battle'
+      ],
+      strong: [
+        'child custody', 'custody', 'guardianship', 'visitation', 'access to child',
+        'parental rights', 'took my child', 'not allowing', 'child welfare',
+        'minor children', 'keep child away'
+      ],
+      weak: [
+        'child', 'children', 'son', 'daughter', 'minor', 'parenting',
+        'see my kids', 'meet children', 'school', 'separated parents'
+      ]
+    },
+    sections: ['Sec 6 Hindu Minority & Guardianship Act (Natural guardian)', 'Sec 7 Guardian & Wards Act', 'Sec 13 HMGA (Welfare is paramount)', 'Sec 26 POCSO (Child safety)'],
+    documents: [
+      { name: 'Birth Certificate of Child', critical: true },
+      { name: 'Marriage Certificate / Divorce Decree', critical: true },
+      { name: 'Income Proof of Both Parents', critical: true },
+      { name: 'School Records of Child', critical: false },
+      { name: 'Evidence of Child Welfare / Neglect', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'Age of the child(ren)?', tip: 'Children under 5: usually with mother. Above 9: child\'s preference is considered.' },
+      { q: 'Are there any allegations of abuse, neglect, or domestic violence?', tip: 'Child safety is the paramount consideration. Criminal case may run parallel.' },
+      { q: 'What is the current living arrangement of the child?', tip: 'Courts generally prefer maintaining status quo unless harmful to child.' },
+      { q: 'Do you seek sole custody or joint custody?', tip: 'Joint custody (shared parenting) is increasingly preferred by courts.' },
+      { q: 'Can you provide a stable home, schooling, and healthcare?', tip: 'Financial stability and living environment are key factors for the court.' }
+    ],
+    limitation: 'No limitation (child welfare is paramount)',
+    urgency: 'high',
+    multiLawCompatible: ['Family – Maintenance / Alimony', 'Criminal – Domestic Violence / 498A IPC']
+  },
+
+  {
+    caseType: 'Criminal – Domestic Violence / 498A IPC',
+    lawCategory: 'Criminal & Family',
+    actName: 'Domestic Violence Act, 2005 + Sec 498A IPC',
+    keywords: {
+      exact: [
+        'husband beating me', 'in-laws harassing me', 'dowry harassment', 'dowry demand',
+        'husband torturing me', 'physically abused by husband', 'mentally tortured by in-laws',
+        'thrown out of house by husband', 'domestic violence complaint', '498a case',
+        'dowry demands by in-laws', 'cruelty by husband family'
+      ],
+      strong: [
+        '498a', 'domestic violence', 'dowry', 'harassment', 'physical abuse',
+        'mental cruelty', 'beaten', 'in-laws', 'husband cruel', 'wife abuse',
+        'threatened', 'locked out', 'forced out', 'injury', 'hit', 'assault',
+        'protection order', 'dv act', 'shelter'
+      ],
+      weak: [
+        'abuse', 'violence', 'beating', 'torture', 'cruel', 'husband',
+        'in-laws', 'marriage', 'frightened', 'threatened', 'unsafe'
+      ]
+    },
+    sections: ['Sec 498A IPC (Cruelty by husband/relatives)', 'DV Act Sec 12–20 (Protection, residence, monetary relief)', 'Sec 304B IPC (Dowry death)', 'Dowry Prohibition Act 1961'],
+    documents: [
+      { name: 'Medical Certificate / MLC Report (injury certificate)', critical: true },
+      { name: 'FIR / Police Complaint Copy', critical: true },
+      { name: 'Marriage Certificate', critical: true },
+      { name: 'Evidence of Dowry Demand (messages, emails, witness)', critical: false },
+      { name: 'Photographs of Injuries', critical: false },
+      { name: 'Witness Statements', critical: false }
+    ],
+    probingQuestions: [
+      { q: '⚠️ Are you in immediate danger right now?', tip: 'Call 112 (Police) or 181 (Women Helpline) immediately. Courts can issue ex-parte protection orders within 24 hours.' },
+      { q: 'Have you filed an FIR or police complaint?', tip: 'File FIR at nearest police station. Women\'s police station preferred. 498A is a cognizable, non-bailable offense.' },
+      { q: 'Do you have medical evidence of injuries (MLC report)?', tip: 'Visit a government hospital to get a Medico-Legal Case (MLC) report — critical evidence.' },
+      { q: 'Is there ongoing dowry demand (cash, gold, property)?', tip: 'Preserve all evidence: messages, emails, call recordings, witness names.' },
+      { q: 'Do you need immediate safe accommodation?', tip: 'Under DV Act, you have the right to stay in the shared household + police can provide protection.' }
+    ],
+    limitation: 'No limitation for 498A (ongoing crime)',
+    urgency: 'critical',
+    multiLawCompatible: ['Family – Contested Divorce', 'Family – Maintenance / Alimony', 'Family – Child Custody']
+  },
+
+  {
+    caseType: 'Family – Will / Probate / Succession Certificate',
+    lawCategory: 'Family & Succession',
+    actName: 'Indian Succession Act, 1925 + Hindu Succession Act, 1956',
+    keywords: {
+      exact: [
+        'will is being challenged', 'contesting a will', 'will dispute', 'fake will',
+        'need probate', 'succession certificate needed', 'probate of will',
+        'will not registered', 'father made fake will', 'forged will'
+      ],
+      strong: [
+        'will', 'probate', 'succession certificate', 'testamentary', 'challenge will',
+        'contest will', 'will validity', 'legal heir certificate', 'forged will',
+        'executor of will', 'codicil', 'undue influence will'
+      ],
+      weak: [
+        'deceased', 'estate', 'inheritance', 'heir', 'asset', 'property', 'bank account',
+        'shares', 'document', 'contest', 'legal heirs'
+      ]
+    },
+    sections: ['Sec 213–264 Indian Succession Act (Probate)', 'Sec 372 (Succession Certificate)', 'Hindu Succession Act Sec 30', 'Sec 63 Indian Evidence Act (Proof of Will)'],
+    documents: [
+      { name: 'Original Will', critical: true },
+      { name: 'Death Certificate', critical: true },
+      { name: 'Property / Asset Documents', critical: true },
+      { name: 'Proof of Legal Heirship', critical: true },
+      { name: 'Witness Statements (if Will contested)', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'Do you need Probate or a Succession Certificate?', tip: 'Probate: for immovable property per Will. Succession Certificate: for movable assets (bank FD, shares) without a Will.' },
+      { q: 'Is the Will being contested? On what grounds?', tip: 'Grounds: undue influence, fraud, mental incapacity, improper execution (no 2 witnesses).' },
+      { q: 'Was the Will registered at the Sub-Registrar\'s office?', tip: 'Registered Will has higher evidentiary value but not mandatory.' },
+      { q: 'Are there multiple Wills?', tip: 'The last validly executed Will prevails over earlier ones.' },
+      { q: 'Who is the executor named in the Will?', tip: 'Executor has the duty to obtain Probate and distribute assets per Will.' }
+    ],
+    limitation: '12 years',
+    urgency: 'low',
+    multiLawCompatible: ['Property – Hindu Succession / Inheritance Dispute', 'Civil – Partition Suit']
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // CRIMINAL LAWS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  {
+    caseType: 'Criminal – Cheque Bounce (NI Act Sec 138)',
+    lawCategory: 'Criminal',
+    actName: 'Negotiable Instruments Act, 1881 – Section 138',
+    keywords: {
+      exact: [
+        'cheque bounced', 'cheque dishonoured', 'cheque returned by bank',
+        'sec 138 ni act', 'cheque bounce case', 'dishonoured cheque',
+        'bounce memo received', 'cheque not cleared'
+      ],
+      strong: [
+        'cheque bounce', 'cheque dishonour', 'insufficient funds',
+        'payment stopped', 'account closed cheque', 'cheque returned',
+        'demand notice cheque', '138', 'ni act', 'negotiable instruments'
+      ],
+      weak: [
+        'cheque', 'payment failed', 'bank returned', 'money not received',
+        'debt recovery', 'loan not paid'
+      ]
+    },
+    sections: ['Sec 138 NI Act (Dishonour offence)', 'Sec 141 (Liability of company)', 'Sec 142 (Cognizance of offences)', 'Sec 148 (Interim compensation)'],
+    documents: [
+      { name: 'Original Dishonoured Cheque', critical: true },
+      { name: 'Bank Return Memo (stating reason)', critical: true },
+      { name: 'Legal Demand Notice (sent within 30 days)', critical: true },
+      { name: 'Postal Receipt / Courier Tracking Proof', critical: true },
+      { name: 'Underlying Agreement / Proof of Debt', critical: true }
+    ],
+    probingQuestions: [
+      { q: 'What date did the bank return the cheque?', tip: 'Critical: You must send legal notice within 30 days of cheque dishonour date.' },
+      { q: 'What reason did the bank give on the return memo?', tip: 'Valid reasons for Section 138: Insufficient funds, Payment stopped, Account closed.' },
+      { q: 'Did you send a legal demand notice within 30 days?', tip: 'Mandatory. Notice must demand payment within 15 days. No notice = case dismissed.' },
+      { q: 'Did the drawer fail to pay within 15 days of your notice?', tip: 'Cause of action arises only after 15-day period expires without payment.' },
+      { q: 'Was the cheque issued for a legally enforceable debt?', tip: 'The cheque must be for discharge of a legally enforceable liability, not a gift.' }
+    ],
+    limitation: 'Complaint must be filed within 1 month after 15-day notice period expires',
+    urgency: 'critical',
+    multiLawCompatible: ['Civil – Money Recovery / Debt Recovery', 'Criminal – Fraud / Cheating (IPC Sec 420)']
+  },
+
+  {
+    caseType: 'Criminal – Fraud / Cheating (IPC Sec 420)',
+    lawCategory: 'Criminal',
+    actName: 'IPC Sec 420 + Sec 406 (Criminal Breach of Trust)',
+    keywords: {
+      exact: [
+        'i was cheated', 'someone defrauded me', 'false promise made to me',
+        'took money and ran away', 'investment fraud', 'chit fund fraud',
+        'fake company fraud', 'advance paid but no delivery', 'cheated out of money'
+      ],
+      strong: [
+        'fraud', 'cheating', 'cheated', 'scammed', 'swindled', 'deceived',
+        'false promise', 'dishonestly', 'misrepresentation', 'criminal breach of trust',
+        '420 ipc', 'sec 406', 'complaint police', 'fir for fraud', 'fake',
+        'bogus', 'impersonation', 'forgery'
+      ],
+      weak: [
+        'money taken', 'money not returned', 'promise broken', 'lied',
+        'deceived', 'tricked', 'false', 'fake', 'crime', 'police complaint'
+      ]
+    },
+    sections: ['Sec 420 IPC (Cheating and dishonestly inducing)', 'Sec 406 IPC (Criminal breach of trust)', 'Sec 415 IPC (Cheating)', 'Sec 463–468 IPC (Forgery)'],
+    documents: [
+      { name: 'Written Agreement / Contract', critical: true },
+      { name: 'Payment Receipts / Bank Statements', critical: true },
+      { name: 'Communication Records (emails, WhatsApp, messages)', critical: true },
+      { name: 'FIR Copy', critical: true },
+      { name: 'Witness Statements', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'What was the false inducement / promise made to you?', tip: 'Must prove dishonest intent existed at the time the promise was made.' },
+      { q: 'How much money is involved?', tip: 'Amount affects jurisdiction and severity of charges.' },
+      { q: 'Do you have documentary proof of the fraud (contracts, messages)?', tip: 'WhatsApp chats, emails, contracts showing misrepresentation are strong evidence.' },
+      { q: 'Have you filed an FIR at the police station?', tip: 'Cheating (420 IPC) is a cognizable offence. Police must register FIR immediately.' },
+      { q: 'Can you identify the accused person (name, address, ID)?', tip: 'Complete identification details are needed for a valid FIR.' }
+    ],
+    limitation: '3 years from date of offence',
+    urgency: 'high',
+    multiLawCompatible: ['Civil – Money Recovery / Debt Recovery', 'Criminal – Cheque Bounce (NI Act Sec 138)', 'Cyber Crime – Online Fraud / UPI Fraud']
+  },
+
+  {
+    caseType: 'Cyber Crime – Online Fraud / UPI Fraud',
+    lawCategory: 'Cyber Crime',
+    actName: 'IT Act 2000 Sec 66C, 66D + IPC Sec 420',
+    keywords: {
+      exact: [
+        'upi fraud happened', 'money transferred upi by mistake', 'otp shared accidentally',
+        'account hacked', 'bank account drained', 'online scam', 'cyber fraud',
+        'fake link clicked', 'phishing email', 'received fake call from bank'
+      ],
+      strong: [
+        'upi fraud', 'online fraud', 'cyber fraud', 'hacked', 'phishing',
+        'unauthorized transaction', 'otp fraud', 'identity theft', 'account hacked',
+        'fake website', 'cybercrime', 'sim cloning', 'demat hacked',
+        'it act', 'internet fraud', 'digital fraud'
+      ],
+      weak: [
+        'online', 'internet', 'upi', 'neft', 'rtgs', 'bank fraud',
+        'scam', 'fraud', 'digital', 'app', 'whatsapp fraud'
+      ]
+    },
+    sections: ['Sec 66C IT Act (Identity theft)', 'Sec 66D IT Act (Cheating by impersonation using computer)', 'Sec 43 IT Act (Penalty for damage to computer)', 'IPC Sec 420'],
+    documents: [
+      { name: 'Transaction Screenshots / Bank Statement', critical: true },
+      { name: 'Communication Records (SMS, emails, call logs)', critical: true },
+      { name: 'Complaint filed at Cybercrime.gov.in', critical: true },
+      { name: 'FIR Copy', critical: true }
+    ],
+    probingQuestions: [
+      { q: 'When did the fraud happen? (Within 24 hours?)', tip: 'Report within 24 hours to Cyber Helpline 1930 for best chance of fund recovery via bank freeze.' },
+      { q: 'What type of fraud? (UPI/OTP/Phishing/Account hack/Fake call)', tip: 'Different sections of IT Act apply based on fraud type.' },
+      { q: 'Have you complained at cybercrime.gov.in portal?', tip: 'Mandatory to file complaint online at https://cybercrime.gov.in before going to police station.' },
+      { q: 'Did you share your OTP, PIN, or password with anyone?', tip: 'Sharing credentials voluntarily affects liability, but fraud is still cognizable.' },
+      { q: 'Have you blocked your card / frozen your bank account?', tip: 'Immediately call your bank to freeze transactions and report unauthorized debit.' }
+    ],
+    limitation: '3 years from date of offence',
+    urgency: 'critical',
+    multiLawCompatible: ['Criminal – Fraud / Cheating (IPC Sec 420)', 'Civil – Money Recovery / Debt Recovery']
+  },
+
+  {
+    caseType: 'Criminal – Assault / Physical Violence',
+    lawCategory: 'Criminal',
+    actName: 'IPC Sec 323, 325, 326 (Hurt & Grievous Hurt)',
+    keywords: {
+      exact: [
+        'physically attacked by someone', 'beaten up badly', 'someone hit me',
+        'assaulted by neighbours', 'attacked with weapon', 'grievous injury caused',
+        'someone tried to kill me'
+      ],
+      strong: [
+        'assault', 'assaulted', 'beaten', 'hit me', 'attacked', 'punched', 'kicked',
+        'grievous hurt', 'physically attacked', 'knife attack', 'weapon attack',
+        'mlc report', 'medico legal', 'fir assault', 'hurt'
+      ],
+      weak: [
+        'injured', 'wound', 'fracture', 'violence', 'fight', 'altercation',
+        'blood', 'hospital', 'attack'
+      ]
+    },
+    sections: ['Sec 323 IPC (Simple hurt)', 'Sec 325 IPC (Grievous hurt)', 'Sec 326 IPC (Dangerous weapons)', 'Sec 307 IPC (Attempt to murder)'],
+    documents: [
+      { name: 'Medical Certificate / MLC Report', critical: true },
+      { name: 'FIR Copy', critical: true },
+      { name: 'Photographs of Injuries', critical: false },
+      { name: 'Witness Statements', critical: false },
+      { name: 'CCTV Footage (if available)', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'How severe are the injuries? (Simple cuts vs fractures/permanent damage)', tip: 'Simple hurt (Sec 323) vs Grievous hurt (Sec 325) carries different punishments.' },
+      { q: 'Was any weapon used?', tip: 'Use of dangerous weapon (knife, rod, acid) invokes more severe Sec 326 IPC.' },
+      { q: 'Have you obtained a Medico-Legal Case (MLC) report from a government hospital?', tip: 'MLC report is the primary evidence. Go to government hospital immediately.' },
+      { q: 'Have you filed an FIR?', tip: 'Assault (Sec 323) is compoundable. Sec 325/326 is non-compoundable. File FIR promptly.' },
+      { q: 'Are there eyewitnesses?', tip: 'Eyewitness testimony is very strong evidence in assault cases.' }
+    ],
+    limitation: '3 years from date of offence',
+    urgency: 'high',
+    multiLawCompatible: ['Criminal – Domestic Violence / 498A IPC', 'Civil – Compensation Claim']
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // CONSUMER LAWS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  {
+    caseType: 'Consumer – Product Defect / Service Deficiency',
+    lawCategory: 'Consumer',
+    actName: 'Consumer Protection Act, 2019',
+    keywords: {
+      exact: [
+        'product is defective', 'company not refunding', 'service not delivered',
+        'consumer complaint against company', 'insurance claim rejected wrongly',
+        'hospital negligence complaint', 'airline lost my luggage',
+        'e-commerce not refunding', 'amazon flipkart complaint', 'defective goods sold'
+      ],
+      strong: [
+        'consumer complaint', 'defective product', 'poor service', 'refund refused',
+        'unfair trade practice', 'warranty not honoured', 'product not working',
+        'service deficiency', 'cheated by company', 'consumer forum',
+        'consumer court', 'district forum', 'national commission',
+        'insurance rejected', 'hospital negligence', 'medical negligence'
+      ],
+      weak: [
+        'complaint', 'refund', 'replacement', 'company', 'product', 'service',
+        'defect', 'quality', 'poor', 'not satisfied', 'cheated', 'money wasted'
+      ]
+    },
+    sections: ['Sec 35 CPA 2019 (Complaint procedure)', 'Sec 84-86 (District/State/National Commissions)', 'Sec 2(7) (Definition of Defect)', 'Sec 2(42) (Definition of Service deficiency)'],
+    documents: [
+      { name: 'Purchase Invoice / Receipt / Order Confirmation', critical: true },
+      { name: 'Complaint Correspondence with Company', critical: true },
+      { name: 'Product Photos / Defect Evidence / Videos', critical: false },
+      { name: 'Warranty Card / Service Agreement', critical: false },
+      { name: 'Bank Statement (payment proof)', critical: true }
+    ],
+    probingQuestions: [
+      { q: 'What is the purchase value of the product/service?', tip: '<₹50 Lakh → District Commission; ₹50L–₹2Cr → State Commission; >₹2Cr → National Commission.' },
+      { q: 'Did you formally complain to the company/seller before filing?', tip: 'Good to give the company a chance. Preserves all complaint correspondence as evidence.' },
+      { q: 'What exact defect or deficiency are you facing?', tip: 'Be specific: manufacturing defect, non-delivery, short delivery, false advertisement, overcharging.' },
+      { q: 'What relief are you seeking?', tip: 'Options: Replacement, Full refund, Repair, Compensation for mental agony, or all of these.' },
+      { q: 'Is it within 2 years of the deficiency occurring?', tip: 'Complaint must be filed within 2 years. Delayed complaints need explanation.' }
+    ],
+    limitation: '2 years from cause of action',
+    urgency: 'low',
+    multiLawCompatible: ['Property – RERA Disputes / Builder Fraud', 'Criminal – Fraud / Cheating (IPC Sec 420)', 'Cyber Crime – Online Fraud / UPI Fraud']
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // LABOUR LAWS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  {
+    caseType: 'Labour – Wrongful Termination / Dismissal',
+    lawCategory: 'Labour',
+    actName: 'Industrial Disputes Act, 1947 + Shops & Establishments Act',
+    keywords: {
+      exact: [
+        'fired without notice', 'terminated without reason', 'dismissed illegally',
+        'employer terminated me unfairly', 'no notice pay given', 'no severance pay',
+        'wrongful retrenchment', 'company closed and fired all', 'forced resignation'
+      ],
+      strong: [
+        'wrongful termination', 'illegal dismissal', 'fired', 'terminated', 'dismissed',
+        'retrenchment', 'unfair termination', 'no notice', 'notice pay', 'without reason',
+        'show cause notice', 'disciplinary action', 'forced to resign', 'constructive dismissal',
+        'labour court', 'industrial tribunal'
+      ],
+      weak: [
+        'job lost', 'job gone', 'employer', 'company', 'dismissed', 'kicked out',
+        'notice period', 'relieved', 'separation'
+      ]
+    },
+    sections: ['Sec 25F ID Act (Notice/Compensation for retrenchment)', 'Sec 2A ID Act (Retrenchment definition)', 'Payment of Gratuity Act', 'Shops & Establishments Act (State)'],
+    documents: [
+      { name: 'Appointment Letter', critical: true },
+      { name: 'Termination Letter / Email', critical: true },
+      { name: 'Salary Slips (last 3–6 months)', critical: true },
+      { name: 'Service Records / Attendance Records', critical: false },
+      { name: 'Notice Period Communications', critical: false },
+      { name: 'Offer Letter / Employment Agreement', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'How many years of continuous service do you have?', tip: 'Section 25F protection requires minimum 1 year of continuous service.' },
+      { q: 'Did you receive a notice period (1 month) or pay in lieu?', tip: '1 month notice OR equivalent salary is mandatory under Sec 25F Industrial Disputes Act.' },
+      { q: 'Did you receive retrenchment compensation?', tip: '15 days average pay for every completed year of service is mandatory.' },
+      { q: 'What reason was given for termination?', tip: 'Misconduct dismissal follows different procedure (domestic enquiry) vs. retrenchment.' },
+      { q: 'Are salary, PF, gratuity, and leave encashment fully paid?', tip: 'All dues must be cleared at the time of termination.' }
+    ],
+    limitation: '3 years from termination date',
+    urgency: 'medium',
+    multiLawCompatible: ['Civil – Money Recovery / Debt Recovery', 'Labour – Salary / Wage Dispute']
+  },
+
+  {
+    caseType: 'Labour – Salary / Wage Dispute',
+    lawCategory: 'Labour',
+    actName: 'Payment of Wages Act, 1936 + Gratuity Act + PF Act',
+    keywords: {
+      exact: [
+        'salary not paid for months', 'employer not paying salary', 'wages pending',
+        'company deducted salary illegally', 'pf not deposited by employer',
+        'gratuity not paid after 5 years', 'employer withholding salary',
+        'full and final settlement not given'
+      ],
+      strong: [
+        'salary not paid', 'unpaid salary', 'salary delayed', 'wages withheld',
+        'salary deduction', 'pf not paid', 'epf not deposited', 'gratuity denied',
+        'full and final', 'f&f settlement', 'notice pay not given', 'earned leave not paid'
+      ],
+      weak: [
+        'salary', 'wages', 'payment', 'money owed', 'employer', 'pending dues',
+        'last month salary', 'outstanding', 'gratuity', 'pf', 'provident fund'
+      ]
+    },
+    sections: ['Payment of Wages Act 1936', 'Payment of Gratuity Act 1972', 'Employees Provident Fund Act 1952', 'Labour Court Jurisdiction'],
+    documents: [
+      { name: 'Appointment Letter / Employment Contract', critical: true },
+      { name: 'Salary Slips showing default', critical: true },
+      { name: 'Bank Statements (showing non-credit)', critical: true },
+      { name: 'Attendance / Leave Records', critical: false },
+      { name: 'Resignation / Termination Letter', critical: false },
+      { name: 'PF Passbook / UAN Statement', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'How many months of salary are pending?', tip: 'Determines total claim amount.' },
+      { q: 'Has PF (Provident Fund) been regularly deducted but not deposited?', tip: 'Non-deposit of PF is a criminal offence. File complaint at EPFO office.' },
+      { q: 'Are you entitled to gratuity? (5+ years of service)', tip: 'Gratuity = 15 days × last salary × years of service. Must be paid within 30 days of leaving.' },
+      { q: 'Did you resign or were you terminated?', tip: 'Notice pay recovery differs based on reason for separation.' },
+      { q: 'Has the employer given any reason for withholding salary?', tip: 'Performance issues, absconding allegations affect the case strategy.' }
+    ],
+    limitation: '1 year from the date payment was due',
+    urgency: 'medium',
+    multiLawCompatible: ['Labour – Wrongful Termination / Dismissal', 'Civil – Money Recovery / Debt Recovery']
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // MOTOR ACCIDENT
+  // ─────────────────────────────────────────────────────────────────────────
+
+  {
+    caseType: 'Motor Accident – Compensation Claim (MACT)',
+    lawCategory: 'Motor Accident',
+    actName: 'Motor Vehicles Act, 1988 – Sec 165–168',
+    keywords: {
+      exact: [
+        'met with accident on road', 'hit by car', 'hit by truck', 'accident compensation claim',
+        'spouse died in road accident', 'child died in road accident', 'mact claim',
+        'insurance company not paying accident claim', 'motor accident tribunal'
+      ],
+      strong: [
+        'road accident', 'motor accident', 'car accident', 'bike accident', 'truck accident',
+        'accident death', 'accident injury', 'hit by vehicle', 'mact', 'accident claim',
+        'insurance claim accident', 'vehicle accident', 'ran over', 'knocked down'
+      ],
+      weak: [
+        'accident', 'injury', 'hospital', 'death', 'vehicle', 'insurance',
+        'compensation', 'road', 'fracture', 'disabled'
+      ]
+    },
+    sections: ['Sec 166 MV Act (Claim application to MACT)', 'Sec 168 MV Act (Award by tribunal)', 'Sec 140 (No-fault liability – ₹50,000)', 'Sec 163A (Structured compensation formula)'],
+    documents: [
+      { name: 'FIR / Accident Report from Police', critical: true },
+      { name: 'Medical Records / Discharge Summary', critical: true },
+      { name: 'Death Certificate (if fatal accident)', critical: true },
+      { name: 'Post-mortem Report (if fatal)', critical: true },
+      { name: 'Income Proof of Victim', critical: true },
+      { name: 'Vehicle Insurance Policy Details', critical: true },
+      { name: 'Disability Certificate (if permanent disability)', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'Was it a fatal accident (death) or injury case?', tip: 'Death: Multiplier method. Injury: Actual medical expenses + loss of earnings + pain & suffering.' },
+      { q: 'Age and monthly income of the victim?', tip: 'Compensation = (Monthly income × Multiplier) – 1/3 personal expenses (for death cases).' },
+      { q: 'What is the percentage of permanent disability (if injury)?', tip: 'Higher disability = higher compensation. Medical board assesses disability %.' },
+      { q: 'Was the offending vehicle insured?', tip: 'Insurance company is the primary respondent. Higher recovery if third-party insurance exists.' },
+      { q: 'How many dependents of the deceased?', tip: 'Compensation is distributed among legal heirs/dependents.' }
+    ],
+    limitation: '6 months from accident date (extendable with sufficient cause)',
+    urgency: 'high',
+    multiLawCompatible: ['Criminal – Assault / Physical Violence', 'Consumer – Product Defect / Service Deficiency']
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // CIVIL LAWS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  {
+    caseType: 'Civil – Money Recovery / Debt Recovery',
+    lawCategory: 'Civil',
+    actName: 'CPC Order 37 (Summary Suit) + Arbitration Act',
+    keywords: {
+      exact: [
+        'borrowed money not returned', 'lent money not paid back', 'friend owes me money',
+        'business partner owes me money', 'loan not repaid by borrower', 'money recovery suit',
+        'debtor not paying', 'promissory note not paid'
+      ],
+      strong: [
+        'money not returned', 'loan not repaid', 'money recovery', 'debt recovery',
+        'borrowed money', 'lent money', 'owe me money', 'promissory note', 'iou',
+        'summary suit', 'civil suit money', 'debt', 'outstanding amount'
+      ],
+      weak: [
+        'money', 'loan', 'debt', 'payment', 'return', 'owe', 'unpaid',
+        'lend', 'borrow', 'amount due', 'not paying back'
+      ]
+    },
+    sections: ['Order 37 CPC (Summary suit for liquidated amounts)', 'Sec 138 NI Act (if cheque involved)', 'Sec 9 Arbitration Act', 'Limitation Act Sec 3'],
+    documents: [
+      { name: 'Loan Agreement / Promissory Note / IOU', critical: true },
+      { name: 'Bank Statements showing transfer', critical: true },
+      { name: 'Communication Records (messages, emails)', critical: true },
+      { name: 'Demand Notice sent', critical: true },
+      { name: 'Cheques given (if any)', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'Is there a written loan agreement or promissory note?', tip: 'Written document makes the case much stronger. Even WhatsApp messages acknowledging debt help.' },
+      { q: 'Did you transfer money via bank/UPI? (Any digital trail?)', tip: 'Bank statements showing transfer are the strongest proof of the loan.' },
+      { q: 'Total amount owed (principal + interest)?', tip: 'Order 37 Summary Suit is faster for liquidated sums. Courts can give decree within months.' },
+      { q: 'Have you sent a formal demand notice?', tip: 'Legal notice puts the borrower on formal notice and starts the legal clock.' },
+      { q: 'Is there any partial payment or written acknowledgment of debt?', tip: 'Acknowledgment or part payment restarts the 3-year limitation period.' }
+    ],
+    limitation: '3 years from the date debt became due',
+    urgency: 'medium',
+    multiLawCompatible: ['Criminal – Cheque Bounce (NI Act Sec 138)', 'Criminal – Fraud / Cheating (IPC Sec 420)']
+  },
+
+  {
+    caseType: 'Civil – Partition Suit',
+    lawCategory: 'Civil',
+    actName: 'Partition Act, 1893 + CPC Order 20 Rule 18',
+    keywords: {
+      exact: [
+        'want to divide family property', 'partition of ancestral property', 'co-owner refusing partition',
+        'family property not divided', 'want my share of property', 'property partition suit',
+        'family dispute over property division'
+      ],
+      strong: [
+        'partition', 'divide property', 'share of property', 'co-owner',
+        'joint property', 'undivided property', 'equal share', 'property division',
+        'family property', 'partition decree', 'partition suit'
+      ],
+      weak: [
+        'property', 'share', 'divide', 'family', 'joint', 'undivided',
+        'ownership', 'co-owner', 'relatives'
+      ]
+    },
+    sections: ['Partition Act 1893', 'Order 20 Rule 18 CPC (Preliminary and final decree)', 'Hindu Succession Act Sec 6', 'Specific Relief Act'],
+    documents: [
+      { name: 'Property Documents / Title Deeds', critical: true },
+      { name: 'Proof of Co-ownership', critical: true },
+      { name: 'Legal Heir Certificate / Family Tree', critical: true },
+      { name: 'Mutation Records', critical: false },
+      { name: 'Property Valuation Report', critical: false }
+    ],
+    probingQuestions: [
+      { q: 'How many co-owners / sharers are there?', tip: 'All co-owners must be made parties to the partition suit.' },
+      { q: 'Is the property physically divisible or must it be sold?', tip: 'Court orders partition-in-kind if possible; else orders sale and division of proceeds.' },
+      { q: 'Are all co-owners agreeable to partition?', tip: 'Mutual partition by registered deed is faster and cheaper than court partition.' },
+      { q: 'What is the basis of your share?', tip: 'Inheritance, purchase, coparcenary – different rules apply.' },
+      { q: 'Is there a dispute about ownership title itself?', tip: 'Title disputes must be resolved first via declaration suit before partition.' }
+    ],
+    limitation: '12 years',
+    urgency: 'low',
+    multiLawCompatible: ['Property – Hindu Succession / Inheritance Dispute', 'Civil – Money Recovery / Debt Recovery', 'Property – Boundary Dispute / Encroachment']
+  }
+
+];
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// DETECTION ENGINE  v2.1
+// Additive scoring: confidence = sum of all matching keyword weights
+// Bonus multiplier when multiple tiers match (more realistic)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function analyzeMultipleLaws(userInput) {
+  const input = userInput.toLowerCase()
+    .replace(/['".,!?;:()\[\]]/g, ' ')  // normalise punctuation
+    .replace(/\s+/g, ' ').trim();
+
+  const results = [];
+
+  LAWS_DATABASE.forEach(law => {
+    let confidence = 0;
+    let exactHits = 0, strongHits = 0, weakHits = 0;
+
+    // Exact match — highest weight per hit, capped at 2 hits contributing
+    for (const kw of law.keywords.exact) {
+      if (input.includes(kw.toLowerCase())) {
+        confidence += 50;
+        exactHits++;
+        if (exactHits >= 2) break; // cap contribution
+      }
+    }
+
+    // Strong match — significant weight
+    for (const kw of law.keywords.strong) {
+      if (input.includes(kw.toLowerCase())) {
+        confidence += 22;
+        strongHits++;
+      }
+    }
+
+    // Weak match — need several to matter
+    for (const kw of law.keywords.weak) {
+      if (input.includes(kw.toLowerCase())) {
+        confidence += 8;
+        weakHits++;
+      }
+    }
+
+    // Cross-tier bonus: if strong + weak both fire, boost by 10
+    if (strongHits > 0 && weakHits > 1) confidence += 10;
+    // Multi-strong bonus
+    if (strongHits >= 3) confidence += 12;
+
+    // Only include if meaningful confidence
+    if (confidence >= 30) {
+      const priority = confidence >= 85 ? 1 : confidence >= 55 ? 2 : 3;
+      results.push({
+        caseType:     law.caseType,
+        lawCategory:  law.lawCategory,
+        actName:      law.actName,
+        confidence:   Math.min(97, Math.round(confidence)),
+        matchType:    exactHits > 0 ? 'exact' : strongHits > 0 ? 'strong' : 'weak',
+        priority,
+        lawSections:  law.sections || [],
+        documents:    law.documents || [],
+        probingQuestions: law.probingQuestions || [],
+        limitation:   law.limitation || '',
+        urgency:      law.urgency || 'medium'
+      });
+    }
+  });
+
+  // Sort by confidence, return top 5
+  return results
+    .sort((a, b) => b.confidence - a.confidence)
+    .slice(0, 5)
+    .map((r, i) => ({ ...r, priority: i + 1 }));
+}
+
+module.exports = LAWS_DATABASE;
+module.exports.analyzeMultipleLaws = analyzeMultipleLaws;
